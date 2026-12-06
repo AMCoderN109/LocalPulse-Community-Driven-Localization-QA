@@ -1,8 +1,13 @@
+# localpulse_prototype.py
+# Created by Amelia on 2026-12-06
+# For course CEN4010-042
+# For the LocalPulse project: Community-Driven Localization QA
 import json
 import sqlite3
 from pathlib import Path
 
 
+# load_posts: Loads posts from a JSON file and returns them as a list of dictionaries.
 def load_posts(json_path: str) -> list[dict]:
     path = Path(json_path)
 
@@ -18,6 +23,7 @@ def load_posts(json_path: str) -> list[dict]:
     return data
 
 
+# init_db: Initializes the SQLite database and creates the 'posts' table if it doesn't exist.
 def init_db(db_path: str) -> None:
     with sqlite3.connect(db_path) as conn:
         conn.execute(
@@ -37,6 +43,7 @@ def init_db(db_path: str) -> None:
         conn.commit()
 
 
+# ingest_posts: Inserts posts into the database, skipping duplicates, and returns counts of inserted and skipped posts.
 def ingest_posts(posts: list[dict], db_path: str) -> tuple[int, int]:
     init_db(db_path)
     inserted = 0
@@ -77,6 +84,7 @@ def ingest_posts(posts: list[dict], db_path: str) -> tuple[int, int]:
     return inserted, skipped_duplicates
 
 
+# fetch_posts: Retrieves all posts from the database in read-only mode and returns them as a list of dictionaries.
 def fetch_posts(db_path: str) -> list[dict]:
     path = Path(db_path)
     if not path.exists():
@@ -96,6 +104,7 @@ def fetch_posts(db_path: str) -> list[dict]:
     return [dict(row) for row in rows]
 
 
+# classify_post: Determines the category of a post based on its content and returns the category, reason, and whether it needs human review.
 def classify_post(post: dict) -> tuple[str, str, bool]:
     text = f"{post.get('raw_text', '')}".lower()
 
@@ -156,6 +165,7 @@ def classify_post(post: dict) -> tuple[str, str, bool]:
     )
 
 
+# store_and_summarize_triage: Classifies each post and stores the results in a new table, returning counts of each category.
 def store_and_summarize_triage(posts: list[dict], db_path: str) -> dict[str, int]:
     counts = {"objective": 0, "subjective": 0, "uncertain": 0, "human_review": 0}
 
@@ -191,48 +201,6 @@ def store_and_summarize_triage(posts: list[dict], db_path: str) -> dict[str, int
 
     return counts
 
-
-# Test function to verify that the JSON loading works correctly and that the posts are structured as expected. 
-# This function is not part of the main application logic but can be used for debugging and validation purposes.
-"""
-def run_load_check(json_path: str) -> None:
-    posts = load_posts(json_path)
-    print(f"Loaded {len(posts)} posts successfully.")
-    for post in posts:
-        post_id = post.get("id", "MISSING_ID")
-        game = post.get("game", "MISSING_GAME")
-        source = post.get("source", "MISSING_SOURCE")
-        text_preview = post.get("raw_text", "")[:70]
-        print(f"  - [{post_id}] ({source}) {game}: {text_preview}...")
-
-
-if __name__ == "__main__":
-    run_load_check("localpulse_verified_dataset.json")
-
-"""
-
-
-# Phase 1 Check: This function runs a two-phase check to verify the ingestion of posts into the SQLite database.
-"""
-def run_phase1_check(json_path: str, db_path: str) -> None:
-    posts = load_posts(json_path)
-
-    first_inserted, first_skipped = ingest_posts(posts, db_path)
-    print(f"Run 1 -> inserted: {first_inserted}, skipped duplicates: {first_skipped}")
-
-    second_inserted, second_skipped = ingest_posts(posts, db_path)
-    print(f"Run 2 -> inserted: {second_inserted}, skipped duplicates: {second_skipped}")
-
-    stored_posts = fetch_posts(db_path)
-    print(f"Read-only check -> {len(stored_posts)} records in '{db_path}':")
-    for item in stored_posts:
-        print(f"  - [{item['id']}] {item['game']} ({item['source']})")
-
-
-if __name__ == "__main__":
-    run_phase1_check("localpulse_verified_dataset.json", "localpulse.db")
-
-"""
 
 def run_phase1_check(json_path: str, db_path: str) -> None:
     posts = load_posts(json_path)
