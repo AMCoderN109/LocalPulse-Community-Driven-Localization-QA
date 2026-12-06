@@ -156,6 +156,42 @@ def classify_post(post: dict) -> tuple[str, str, bool]:
     )
 
 
+def store_and_summarize_triage(posts: list[dict], db_path: str) -> dict[str, int]:
+    counts = {"objective": 0, "subjective": 0, "uncertain": 0, "human_review": 0}
+
+    with sqlite3.connect(db_path) as conn:
+        conn.execute(
+            """
+            CREATE TABLE IF NOT EXISTS triage_results (
+                post_id TEXT PRIMARY KEY,
+                category TEXT NOT NULL,
+                reason TEXT NOT NULL,
+                needs_human_review INTEGER NOT NULL,
+                FOREIGN KEY (post_id) REFERENCES posts (id)
+            )
+            """
+        )
+
+        for post in posts:
+            category, reason, needs_review = classify_post(post)
+            counts[category] += 1
+            if needs_review:
+                counts["human_review"] += 1
+
+            conn.execute(
+                """
+                INSERT OR IGNORE INTO triage_results (
+                    post_id, category, reason, needs_human_review
+                ) VALUES (?, ?, ?, ?)
+                """,
+                (post["id"], category, reason, 1 if needs_review else 0),
+            )
+
+        conn.commit()
+
+    return counts
+
+
 # Test function to verify that the JSON loading works correctly and that the posts are structured as expected. 
 # This function is not part of the main application logic but can be used for debugging and validation purposes.
 """
@@ -198,18 +234,6 @@ if __name__ == "__main__":
 
 """
 
-
-# Triage Check: This function classifies each post in the database and flags those that require human review.
-def run_triage_check(db_path: str) -> None:
-    stored_posts = fetch_posts(db_path)
-    print(f"\nTriage check on {len(stored_posts)} stored posts:")
-
-    for post in stored_posts:
-        category, reason, needs_review = classify_post(post)
-        review_flag = " [HUMAN REVIEW]" if needs_review else ""
-        print(f"  - [{post['id']}] -> {category.upper()}{review_flag}: {reason}")
-
-
 def run_phase1_check(json_path: str, db_path: str) -> None:
     posts = load_posts(json_path)
 
@@ -228,13 +252,21 @@ def run_phase1_check(json_path: str, db_path: str) -> None:
 # Triage Check: This function classifies each post in the database and flags those that require human review.
 def run_triage_check(db_path: str) -> None:
     stored_posts = fetch_posts(db_path)
-    print(f"\nTriage check on {len(stored_posts)} stored posts:")
+    counts = store_and_summarize_triage(stored_posts, db_path)
 
+    print(f"\nTriage check on {len(stored_posts)} stored posts:")
     for post in stored_posts:
         category, reason, needs_review = classify_post(post)
         review_flag = " [HUMAN REVIEW]" if needs_review else ""
         print(f"  - [{post['id']}] -> {category.upper()}{review_flag}: {reason}")
 
+    print(
+        "\nSummary -> "
+        f"objective: {counts['objective']}, "
+        f"subjective: {counts['subjective']}, "
+        f"uncertain: {counts['uncertain']}, "
+        f"human_review: {counts['human_review']}"
+    )
 
 if __name__ == "__main__":
     run_phase1_check("localpulse_verified_dataset.json", "localpulse.db")
