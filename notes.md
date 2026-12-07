@@ -1,5 +1,7 @@
 ## Exception Path #1 Results:
 
+*Note: Captured during initial loader testing (`run_load_check` calling `load_posts`) before consolidating the runner functions into `run_phase1_check`.*
+
 ```text
 Traceback (most recent call last):
   File "C:\Users\Amelia\Desktop\VSCode Projects\LocalPulse-Community-Driven-Localization-QA\localpulse_prototype.py", line 32, in <module>

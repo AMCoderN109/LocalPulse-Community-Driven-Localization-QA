@@ -238,4 +238,4 @@ def run_triage_check(db_path: str) -> None:
 
 if __name__ == "__main__":
     run_phase1_check("localpulse_verified_dataset.json", "localpulse.db")
-run_triage_check("localpulse.db")
+    run_triage_check("localpulse.db")
