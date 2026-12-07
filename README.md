@@ -1,5 +1,7 @@
 # LocalPulse Community-Driven Localization QA (Prototype)
 
+**Repository:** `https://github.com/AMCoderN109/LocalPulse-Community-Driven-Localization-QA.git`
+
 ## 1. Understand the Prototype:
 
 LocalPulse is a bounded local Python and SQLite prototype for ingesting community localization feedback (`localpulse_verified_dataset.json`), storing records safely in SQLite (`localpulse.db`), and triaging posts into `objective`, `subjective`, or `uncertain` (with a human-review flag for disputed or ambiguous posts).
@@ -8,6 +10,8 @@ LocalPulse is a bounded local Python and SQLite prototype for ingesting communit
 
 - **Requirements:** Python 3.10+ (uses only standard library modules: `json`, `sqlite3`, `pathlib`). No external packages or live web hosting required.
 
+- **Sample & public sample data:** `localpulse_verified_dataset.json` is a bounded sample set of 5 verified public community posts (`real_001` through `real_005`) used strictly for local prototype testing and evaluation—not a live scraper or external user database.
+
 - **Project files:**
 
   - `localpulse_prototype.py` — JSON loader, SQLite write-once ingestion (`PRIMARY KEY` / `INSERT OR IGNORE`), read-only query (`mode=ro`), triage classifier, and check runners.
@@ -15,6 +19,7 @@ LocalPulse is a bounded local Python and SQLite prototype for ingesting communit
   - `localpulse_verified_dataset.json` — Bounded verified sample dataset (`real_001` through `real_005`).
 
   - `notes.md` — Recorded terminal outputs and test notes.
+
 
 ## 3. Run the Prototype:
 
